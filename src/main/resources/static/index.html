@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FluentFriend — English Speaking Practice</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f7fb;
+      color: #1e293b;
+    }
+    .pulse-mic { animation: micPulse 1.4s infinite; }
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+      70% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+    }
+    .chat-scroll::-webkit-scrollbar { width: 6px; }
+    .chat-scroll::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== AUTH SCREEN (LOGIN / SIGN UP) ==================== -->
+  <div id="authScreen" class="flex-1 flex items-center justify-center p-4">
+    <div class="bg-white border border-slate-200 rounded-3xl shadow-md max-w-md w-full p-6 sm:p-8">
+      <div class="flex flex-col items-center text-center mb-6">
+        <img src="ollie.jpg" alt="Ollie" class="w-20 h-20 rounded-2xl object-cover border-2 border-sky-300 shadow-sm mb-3" />
+        <h1 class="text-2xl font-extrabold text-slate-900">FluentFriend</h1>
+        <p class="text-sm text-slate-500 mt-1">Practice daily English with Ollie, Jams &amp; Group Discussions</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl mb-5">
+        <button id="showLoginBtn" type="button" class="py-2 rounded-lg text-sm font-bold bg-white text-sky-700 shadow-sm transition">Log In</button>
+        <button id="showSignupBtn" type="button" class="py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition">Sign Up</button>
+      </div>
+
+      <form id="authForm" class="space-y-3.5">
+        <div id="nameFieldWrap" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Your Name</label>
+          <input id="authName" type="text" placeholder="e.g. Rahul" class="w-full bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+          <input id="authEmail" type="email" required placeholder="you@example.com" class="w-full bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+          <input id="authPassword" type="password" required placeholder="Enter password" class="w-full bg-slate-50 border border-slate-200 focus:border-sky-500 focus:bg-white focus:outline-none rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+
+        <div id="authError" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+
+        <button id="authSubmitBtn" type="submit" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-sm shadow-sm transition">
+          Log In
+        </button>
+      </form>
+
+      <div class="mt-4 pt-4 border-t border-slate-100 text-center">
+        <button id="demoLoginBtn" type="button" class="text-xs font-semibold text-sky-600 hover:text-sky-800">
+          Use Demo Account (demo@fluentfriend.com)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN APP (AFTER LOGIN) ==================== -->
+  <div id="appShell" class="hidden flex-1 flex-col">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+      <div class="max-w-5xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <img src="ollie.jpg" alt="Ollie" class="w-10 h-10 rounded-xl object-cover border-2 border-sky-300 shrink-0" />
+          <div>
+            <span class="font-extrabold text-lg text-slate-900">FluentFriend</span>
+            <p class="text-[11px] text-slate-500 hidden sm:block">Your daily English speaking partner</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="autoSpeakBtn" type="button" class="flex items-center gap-1.5 bg-sky-50 border border-sky-200 text-sky-700 px-3 py-1.5 rounded-full text-xs font-semibold transition">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+            <span id="autoSpeakLabel">Speaker On</span>
+          </button>
+          <span id="userGreeting" class="hidden sm:inline text-xs font-bold text-slate-700 px-2">Hi, User</span>
+          <button id="logoutBtn" type="button" class="flex items-center gap-1 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-full text-xs font-semibold transition">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Simple 4-Option Navigation -->
+      <div class="max-w-5xl mx-auto px-3 sm:px-6 pb-2.5">
+        <nav class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl w-full sm:w-fit overflow-x-auto">
+          <button type="button" data-tab="chat" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-sky-700 shadow-sm">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span>Talk with Ollie</span>
+          </button>
+          <button type="button" data-tab="jams" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>Jams</span>
+          </button>
+          <button type="button" data-tab="gd" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>Group Discussion</span>
+          </button>
+          <button type="button" data-tab="profile" class="tab-btn shrink-0 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900">
+            <i data-lucide="user" class="w-4 h-4"></i>
+            <span>My Profile</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 flex flex-col">
+
+      <!-- TAB 1: TALK WITH OLLIE -->
+      <section id="view-chat" class="flex-1 flex flex-col gap-4">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+          <div class="lg:col-span-8 bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col overflow-hidden min-h-[460px] max-h-[650px]">
+            <div class="px-4 py-3 bg-sky-50 border-b border-sky-100 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <img src="ollie.jpg" alt="Ollie" class="w-10 h-10 rounded-full object-cover border-2 border-white shadow-sm" />
+                <div>
+                  <h2 class="font-bold text-sm sm:text-base text-slate-900">Talk with Ollie</h2>
+                  <p class="text-xs text-slate-600">Tap the red mic to speak freely—I'll chat and fix grammar gently</p>
+                </div>
+              </div>
+              <button id="clearChatBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-white transition">New Chat</button>
+            </div>
+
+            <div id="chatMessages" class="flex-1 p-4 space-y-4 overflow-y-auto chat-scroll bg-slate-50/40"></div>
+
+            <div class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto">
+              <button type="button" data-sample="Yesterday I didn't went to office because I am sick." class="sample-prompt shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-full transition">
+                Try: "didn't went..."
+              </button>
+              <button type="button" data-sample="My friend he go to gym in Monday morning." class="sample-prompt shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium px-3 py-1.5 rounded-full transition">
+                Try: "he go... in Monday"
+              </button>
+              <button type="button" data-sample="Hi Ollie! I want to practice speaking English daily." class="sample-prompt shrink-0 bg-sky-50 hover:bg-sky-100 text-sky-700 text-xs font-medium px-3 py-1.5 rounded-full transition">
+                "Hi Ollie! Practice daily..."
+              </button>
+            </div>
+
+            <form id="chatForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+              <button id="micBtn" type="button" class="shrink-0 w-11 h-11 rounded-xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-sm transition" title="Tap to speak English">
+                <i data-lucide="mic" class="w-5 h-5"></i>
+              </button>
+              <input id="chatInput" type="text" autocomplete="off" placeholder="Tap the mic to speak, or type in English..." class="flex-1 bg-slate-100 focus:bg-white border border-slate-200 focus:border-sky-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm" />
+              <button type="submit" class="shrink-0 bg-sky-600 hover:bg-sky-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm flex items-center gap-1.5 transition">
+                <span>Send</span>
+                <i data-lucide="send" class="w-4 h-4"></i>
+              </button>
+            </form>
+          </div>
+
+          <aside class="lg:col-span-4 flex flex-col gap-4">
+            <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+              <h3 class="font-bold text-sm text-slate-900 mb-2">Stuck? Tap a Phrase to Say</h3>
+              <div id="stuckPhrasesList" class="space-y-2"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- TAB 2: JUST A MINUTE (JAM) -->
+      <section id="view-jams" class="hidden flex-1 flex-col gap-4">
+        <div id="jamPicker">
+          <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Just A Minute (JAM) ⏱️</h2>
+              <p class="text-sm text-slate-600">Pick a topic and speak continuously for 60 seconds. Ollie will check your grammar when time is up!</p>
+            </div>
+            <button id="randomJamBtn" type="button" class="shrink-0 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+              🎲 Random Topic
+            </button>
+          </div>
+          <div id="jamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="jamArena" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+          <div class="px-4 py-3 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <button id="exitJamBtn" type="button" class="p-1.5 rounded-lg bg-white border border-indigo-200 text-slate-700 hover:bg-slate-50">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <div>
+                <h3 id="arenaTitle" class="font-bold text-sm sm:text-base text-slate-900">JAM Topic</h3>
+                <p class="text-xs text-indigo-700 font-semibold">Speak freely for 1 minute</p>
+              </div>
+            </div>
+            <div id="jamTimerBadge" class="bg-white border-2 border-indigo-300 text-indigo-700 font-extrabold text-base sm:text-lg px-3.5 py-1 rounded-xl tabular-nums">
+              01:00
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-6 space-y-4">
+            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+              <p id="arenaPrompt" class="text-sm sm:text-base font-semibold text-slate-800 mb-2"></p>
+              <div class="flex flex-wrap gap-1.5" id="arenaIdeas"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button id="jamStartBtn" type="button" class="bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-2 shadow-sm transition">
+                <i data-lucide="mic" class="w-4 h-4"></i>
+                <span id="jamStartLabel">Start 1-Minute JAM</span>
+              </button>
+              <button id="jamFinishBtn" type="button" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl transition">
+                Finish &amp; Check Grammar
+              </button>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1.5">Your 1-Minute Speech (auto-fills as you speak, or type here):</label>
+              <textarea id="jamSpeechBox" rows="4" placeholder="Tap 'Start 1-Minute JAM' and start speaking in English..." class="w-full bg-slate-50 focus:bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none rounded-xl p-3.5 text-sm text-slate-800"></textarea>
+            </div>
+
+            <div id="arenaFeedback" class="hidden rounded-2xl p-4 border text-sm space-y-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GROUP DISCUSSION -->
+      <section id="view-gd" class="hidden flex-1 flex-col gap-4">
+        <div id="gdPicker">
+          <div class="mb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-900">Interview Group Discussion 👥</h2>
+              <p class="text-sm text-slate-600">3 panel members (Maya, Arjun &amp; Priya) speak one by one, then it's your turn to share your opinion!</p>
+            </div>
+            <button id="randomGdBtn" type="button" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+              🎲 Random GD Topic
+            </button>
+          </div>
+          <div id="gdTopicsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <div id="gdRoom" class="hidden bg-white border border-slate-200 rounded-2xl shadow-sm flex flex-col overflow-hidden min-h-[480px] max-h-[660px]">
+          <div class="px-4 py-3 bg-emerald-50 border-b border-emerald-100 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5">
+              <button id="exitGdBtn" type="button" class="p-1.5 rounded-lg bg-white border border-emerald-200 text-slate-700 hover:bg-slate-50">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <div>
+                <h3 id="gdRoomTitle" class="font-bold text-sm sm:text-base text-slate-900">Topic</h3>
+                <p id="gdTurnStatus" class="text-xs text-emerald-700 font-semibold">Panelists: Maya, Arjun, Priya &amp; You</p>
+              </div>
+            </div>
+            <div id="gdTimerBadge" class="bg-white border border-emerald-300 text-emerald-700 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-lg tabular-nums">
+              01:00
+            </div>
+          </div>
+
+          <div id="gdMessages" class="flex-1 p-4 space-y-3.5 overflow-y-auto chat-scroll bg-slate-50/40"></div>
+
+          <div class="px-3 py-2 bg-amber-50 border-t border-amber-100 flex items-center gap-2 overflow-x-auto">
+            <span class="text-xs font-bold text-amber-800 shrink-0">Ideas:</span>
+            <div id="gdHints" class="flex items-center gap-1.5"></div>
+          </div>
+
+          <form id="gdForm" class="p-3 bg-white border-t border-slate-200 flex items-center gap-2">
+            <button id="gdMicBtn" type="button" class="shrink-0 w-11 h-11 rounded-xl bg-rose-500 hover:bg-rose-600 text-white flex items-center justify-center shadow-sm transition">
+              <i data-lucide="mic" class="w-5 h-5"></i>
+            </button>
+            <input id="gdInput" type="text" autocomplete="off" placeholder="Wait for the 3 members, or share your opinion..." class="flex-1 bg-slate-100 focus:bg-white border border-slate-200 focus:border-emerald-500 focus:outline-none rounded-xl px-3.5 py-2.5 text-sm" />
+            <button id="gdSendBtn" type="submit" class="shrink-0 bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2.5 rounded-xl text-sm">Speak</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: MY PROFILE (PROGRESS) -->
+      <section id="view-profile" class="hidden flex-1 flex-col gap-5">
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <div class="flex items-center gap-4 mb-6">
+            <div class="w-16 h-16 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center font-extrabold text-2xl" id="profileInitial">A</div>
+            <div>
+              <h2 id="profileName" class="text-xl font-extrabold text-slate-900">Learner</h2>
+              <p id="profileEmail" class="text-sm text-slate-500">user@example.com</p>
+            </div>
+          </div>
+
+          <h3 class="font-bold text-sm text-slate-700 uppercase tracking-wider mb-3">Your Speaking Progress</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-sky-50 border border-sky-100 rounded-2xl p-4 text-center">
+              <div id="profSentences" class="text-2xl font-extrabold text-sky-700">0</div>
+              <div class="text-xs font-semibold text-slate-600 mt-1">Sentences Spoken</div>
+            </div>
+            <div class="bg-amber-50 border border-amber-100 rounded-2xl p-4 text-center">
+              <div id="profFixed" class="text-2xl font-extrabold text-amber-700">0</div>
+              <div class="text-xs font-semibold text-slate-600 mt-1">Grammar Fixes</div>
+            </div>
+            <div class="bg-indigo-50 border border-indigo-100 rounded-2xl p-4 text-center">
+              <div id="profJams" class="text-2xl font-extrabold text-indigo-700">0</div>
+              <div class="text-xs font-semibold text-slate-600 mt-1">Jams Completed</div>
+            </div>
+            <div class="bg-emerald-50 border border-emerald-100 rounded-2xl p-4 text-center">
+              <div id="profGds" class="text-2xl font-extrabold text-emerald-700">0</div>
+              <div class="text-xs font-semibold text-slate-600 mt-1">GD Replies</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
+          <h3 class="font-bold text-base text-slate-900 mb-1">Recent Grammar Improvements</h3>
+          <p class="text-xs text-slate-500 mb-4">Sentences Ollie helped you polish so you can review them anytime.</p>
+          <div id="profileMistakes" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden bg-slate-900 text-white text-xs sm:text-sm font-semibold px-4 py-2.5 rounded-xl shadow-lg"></div>
+
+  <script>
+    const AUTH_KEY = 'fluentfriend_user_v2';
+    const PROGRESS_KEY = 'fluentfriend_progress_v2';
+
+    function loadProgress() {
+      try { const raw = localStorage.getItem(PROGRESS_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+    }
+    function saveProgress() {
+      try {
+        localStorage.setItem(PROGRESS_KEY, JSON.stringify({
+          sentences: state.sentences,
+          fixed: state.fixed,
+          jamsDone: state.jamsDone,
+          gdReplies: state.gdReplies,
+          mistakes: state.mistakes
+        }));
+      } catch (e) {}
+    }
+
+    const savedProg = loadProgress();
+    const state = {
+      user: null,
+      authMode: 'login',
+      autoSpeak: true,
+      sentences: savedProg?.sentences ?? 0,
+      fixed: savedProg?.fixed ?? 0,
+      jamsDone: savedProg?.jamsDone ?? 0,
+      gdReplies: savedProg?.gdReplies ?? 0,
+      mistakes: savedProg?.mistakes ?? [],
+      chatHistory: [],
+      jams: [],
+      activeJam: null,
+      jamStep: 0,
+      gdTopics: [],
+      activeGd: null,
+      gdMessages: [],
+      gdRound: 0
+    };
+
+    const STUCK_PHRASES = [
+      "Hi Ollie! Today I want to talk about my hobbies.",
+      "Can you give me a simple English topic?",
+      "I am trying to learn English for my career.",
+      "Yesterday I went to the market with my friend."
+    ];
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // ---------- AUTH ----------
+    function setAuthMode(mode) {
+      state.authMode = mode;
+      const isSignup = mode === 'signup';
+      document.getElementById('nameFieldWrap').classList.toggle('hidden', !isSignup);
+      document.getElementById('authName').required = isSignup;
+      document.getElementById('authSubmitBtn').textContent = isSignup ? 'Create Account' : 'Log In';
+      document.getElementById('authError').classList.add('hidden');
+      document.getElementById('showLoginBtn').className = !isSignup
+        ? 'py-2 rounded-lg text-sm font-bold bg-white text-sky-700 shadow-sm transition'
+        : 'py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+      document.getElementById('showSignupBtn').className = isSignup
+        ? 'py-2 rounded-lg text-sm font-bold bg-white text-sky-700 shadow-sm transition'
+        : 'py-2 rounded-lg text-sm font-bold text-slate-600 hover:text-slate-900 transition';
+    }
+
+    function enterApp(user) {
+      state.user = user;
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(user)); } catch (e) {}
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('flex');
+      document.getElementById('userGreeting').textContent = `Hi, ${user.name}`;
+      renderProfile();
+      initWelcomeChat();
+      loadBackendData();
+      lucide.createIcons();
+    }
+
+    document.getElementById('showLoginBtn').addEventListener('click', () => setAuthMode('login'));
+    document.getElementById('showSignupBtn').addEventListener('click', () => setAuthMode('signup'));
+    document.getElementById('demoLoginBtn').addEventListener('click', () => {
+      setAuthMode('login');
+      document.getElementById('authEmail').value = 'demo@fluentfriend.com';
+      document.getElementById('authPassword').value = '123456';
+    });
+
+    document.getElementById('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errEl = document.getElementById('authError');
+      errEl.classList.add('hidden');
+      const name = document.getElementById('authName').value.trim();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+
+      const endpoint = state.authMode === 'signup' ? '/api/auth/signup' : '/api/auth/login';
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await res.json();
+        if (data.success) {
+          enterApp({ name: data.name, email: data.email });
+        } else {
+          errEl.textContent = data.message;
+          errEl.classList.remove('hidden');
+        }
+      } catch (err) {
+        errEl.textContent = 'Please run the Java Spring Boot server and open http://localhost:8080';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      try { localStorage.removeItem(AUTH_KEY); } catch (e) {}
+      state.user = null;
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('flex');
+      document.getElementById('authScreen').classList.remove('hidden');
+    });
+
+    // ---------- SPEECH ----------
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text.replace(/[\u{1F300}-\u{1FAFF}]/gu, ''));
+        utter.lang = 'en-US';
+        utter.rate = 0.95;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let activeRec = null;
+    function startListening(targetInput, btnEl, onSubmit) {
+      if (!SpeechRec) {
+        showToast("Voice mic isn't supported in this browser—please type below!");
+        targetInput.focus();
+        return;
+      }
+      if (activeRec) {
+        try { activeRec.stop(); } catch (e) {}
+        activeRec = null;
+        btnEl.classList.remove('pulse-mic');
+        return;
+      }
+      try {
+        const rec = new SpeechRec();
+        rec.lang = 'en-US';
+        activeRec = rec;
+        btnEl.classList.add('pulse-mic');
+        showToast("Listening... speak in English!");
+        rec.onresult = (ev) => {
+          targetInput.value = ev.results[0][0].transcript;
+          btnEl.classList.remove('pulse-mic');
+          activeRec = null;
+          if (onSubmit) onSubmit();
+        };
+        rec.onerror = () => { btnEl.classList.remove('pulse-mic'); activeRec = null; };
+        rec.onend = () => { btnEl.classList.remove('pulse-mic'); activeRec = null; };
+        rec.start();
+      } catch (e) { btnEl.classList.remove('pulse-mic'); activeRec = null; }
+    }
+
+    // ---------- LOAD DATA ----------
+    async function loadBackendData() {
+      try {
+        const [jRes, gdRes] = await Promise.all([fetch('/api/jams'), fetch('/api/gd/topics')]);
+        if (jRes.ok) state.jams = await jRes.json();
+        if (gdRes.ok) state.gdTopics = await gdRes.json();
+      } catch (e) {}
+      renderJamsGrid();
+      renderGdTopicsGrid();
+    }
+
+    // ---------- PROFILE ----------
+    function renderProfile() {
+      if (!state.user) return;
+      document.getElementById('profileInitial').textContent = state.user.name.charAt(0).toUpperCase();
+      document.getElementById('profileName').textContent = state.user.name;
+      document.getElementById('profileEmail').textContent = state.user.email;
+      document.getElementById('profSentences').textContent = state.sentences;
+      document.getElementById('profFixed').textContent = state.fixed;
+      document.getElementById('profJams').textContent = state.jamsDone;
+      document.getElementById('profGds').textContent = state.gdReplies;
+
+      const list = document.getElementById('profileMistakes');
+      list.innerHTML = '';
+      if (state.mistakes.length === 0) {
+        list.innerHTML = `<div class="text-xs text-slate-500 bg-slate-50 border border-dashed border-slate-200 rounded-xl p-4 text-center">No grammar corrections yet—start talking with Ollie!</div>`;
+        return;
+      }
+      state.mistakes.slice(0, 10).forEach((m) => {
+        const item = document.createElement('div');
+        item.className = 'bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs space-y-1';
+        item.innerHTML = `
+          <div class="text-rose-600 line-through">${escapeHtml(m.original)}</div>
+          <div class="font-bold text-emerald-800 text-sm">${escapeHtml(m.corrected)}</div>
+          <div class="text-slate-600">${escapeHtml(m.tip)}</div>
+        `;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mt-1 inline-flex items-center gap-1 text-sky-700 font-bold';
+        btn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Listen</span>';
+        btn.addEventListener('click', () => speakText(m.corrected));
+        item.appendChild(btn);
+        list.appendChild(item);
+      });
+      lucide.createIcons();
+    }
+
+    // ---------- TAB 1: TALK WITH OLLIE ----------
+    function renderStuckPhrases() {
+      const container = document.getElementById('stuckPhrasesList');
+      container.innerHTML = '';
+      STUCK_PHRASES.forEach((phrase) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-slate-50 hover:bg-sky-50 border border-slate-200 rounded-xl px-3 py-2 transition';
+        const textBtn = document.createElement('button');
+        textBtn.type = 'button';
+        textBtn.className = 'text-left text-xs font-medium text-slate-700 hover:text-sky-800 flex-1';
+        textBtn.textContent = `"${phrase}"`;
+        textBtn.addEventListener('click', () => handleUserChat(phrase));
+        const speakBtn = document.createElement('button');
+        speakBtn.type = 'button';
+        speakBtn.className = 'text-sky-600 hover:text-sky-800 p-1 shrink-0';
+        speakBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i>';
+        speakBtn.addEventListener('click', () => speakText(phrase));
+        row.appendChild(textBtn);
+        row.appendChild(speakBtn);
+        container.appendChild(row);
+      });
+      lucide.createIcons();
+    }
+
+    function renderChatMessages() {
+      const feed = document.getElementById('chatMessages');
+      feed.innerHTML = '';
+      state.chatHistory.forEach((m) => {
+        if (m.role === 'ollie') {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex items-start gap-2.5';
+          wrap.innerHTML = `<img src="ollie.jpg" alt="Ollie" class="w-8 h-8 rounded-full object-cover border border-sky-300 shrink-0 mt-0.5" />`;
+          const bubble = document.createElement('div');
+          bubble.className = 'bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 max-w-[85%] shadow-sm';
+          const p = document.createElement('p');
+          p.className = 'text-sm text-slate-800 leading-relaxed';
+          p.textContent = m.text;
+          const listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'mt-2 inline-flex items-center gap-1 text-xs font-bold text-sky-700 hover:text-sky-800';
+          listenBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Listen</span>';
+          listenBtn.addEventListener('click', () => speakText(m.text));
+          bubble.appendChild(p);
+          bubble.appendChild(listenBtn);
+          wrap.appendChild(bubble);
+          feed.appendChild(wrap);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col items-end gap-1.5';
+          const bubble = document.createElement('div');
+          bubble.className = 'bg-sky-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 max-w-[85%] shadow-sm text-sm';
+          bubble.textContent = m.text;
+          wrap.appendChild(bubble);
+
+          if (m.analysis && m.analysis.hasFix) {
+            const card = document.createElement('div');
+            card.className = 'bg-amber-50 border border-amber-200 rounded-2xl p-3 max-w-[90%] text-xs space-y-1.5 shadow-sm';
+            card.innerHTML = `
+              <div class="font-extrabold text-amber-800">Grammar Tip</div>
+              <div class="text-slate-600"><span class="font-semibold">You said:</span> <span class="line-through text-rose-600">${escapeHtml(m.analysis.original)}</span></div>
+              <div class="text-emerald-800 font-bold">Better: "${escapeHtml(m.analysis.corrected)}"</div>
+              <div class="text-slate-600">${escapeHtml((m.analysis.tips && m.analysis.tips[0]) || '')}</div>
+            `;
+            const hearBtn = document.createElement('button');
+            hearBtn.type = 'button';
+            hearBtn.className = 'inline-flex items-center gap-1 bg-white border border-emerald-300 text-emerald-700 font-bold px-2.5 py-1 rounded-lg';
+            hearBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Hear natural English</span>';
+            hearBtn.addEventListener('click', () => speakText(m.analysis.corrected));
+            card.appendChild(hearBtn);
+            wrap.appendChild(card);
+          }
+          feed.appendChild(wrap);
+        }
+      });
+      lucide.createIcons();
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function handleUserChat(text) {
+      const clean = text.trim();
+      if (!clean) return;
+      state.sentences += 1;
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: clean, turnCount: state.sentences })
+        });
+        const analysis = await res.json();
+        if (analysis.hasFix) {
+          state.fixed += 1;
+          state.mistakes.unshift({
+            original: analysis.original,
+            corrected: analysis.corrected,
+            tip: (analysis.tips && analysis.tips[0]) || ''
+          });
+        }
+        saveProgress();
+        renderProfile();
+        state.chatHistory.push({ role: 'user', text: clean, analysis });
+        state.chatHistory.push({ role: 'ollie', text: analysis.buddyReply });
+        renderChatMessages();
+        if (state.autoSpeak) speakText(analysis.buddyReply);
+      } catch (e) {
+        showToast('Could not reach Java server.');
+      }
+    }
+
+    function initWelcomeChat() {
+      const name = state.user ? state.user.name : 'friend';
+      state.chatHistory = [{
+        role: 'ollie',
+        text: `Hi ${name}! How are you doing today? Tap the mic and talk to me about anything!`
+      }];
+      renderChatMessages();
+    }
+
+    // ---------- TAB 2: JUST A MINUTE (JAM) ----------
+    let jamTimerInterval = null;
+    let jamSecondsLeft = 60;
+    let jamRecognition = null;
+    let jamRunning = false;
+
+    function formatTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function stopJamSession() {
+      jamRunning = false;
+      clearInterval(jamTimerInterval);
+      jamTimerInterval = null;
+      if (jamRecognition) {
+        try { jamRecognition.stop(); } catch (e) {}
+        jamRecognition = null;
+      }
+      const startBtn = document.getElementById('jamStartBtn');
+      startBtn.classList.remove('pulse-mic');
+      document.getElementById('jamStartLabel').textContent = 'Restart 1-Minute JAM';
+    }
+
+    function renderJamsGrid() {
+      const grid = document.getElementById('jamsGrid');
+      grid.innerHTML = '';
+      state.jams.forEach((jam) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${jam.level} • 60s</span>
+            <h3 class="font-bold text-base text-slate-900 mt-2 mb-1">${jam.title}</h3>
+            <p class="text-xs text-slate-600">${jam.prompt}</p>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2.5 rounded-xl transition';
+        btn.textContent = 'Start 1-Min JAM';
+        btn.addEventListener('click', () => startJam(jam.id));
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    function startJam(jamId) {
+      const jam = state.jams.find((j) => j.id === jamId);
+      if (!jam) return;
+      stopJamSession();
+      state.activeJam = jam;
+      jamSecondsLeft = 60;
+      document.getElementById('jamPicker').classList.add('hidden');
+      document.getElementById('jamArena').classList.remove('hidden');
+      document.getElementById('arenaTitle').textContent = jam.title;
+      document.getElementById('arenaPrompt').textContent = jam.prompt;
+      document.getElementById('jamTimerBadge').textContent = '01:00';
+      document.getElementById('jamTimerBadge').className = 'bg-white border-2 border-indigo-300 text-indigo-700 font-extrabold text-base sm:text-lg px-3.5 py-1 rounded-xl tabular-nums';
+      document.getElementById('jamSpeechBox').value = '';
+      document.getElementById('arenaFeedback').classList.add('hidden');
+      document.getElementById('jamFinishBtn').classList.add('hidden');
+      document.getElementById('jamStartLabel').textContent = 'Start 1-Minute JAM';
+
+      const ideasEl = document.getElementById('arenaIdeas');
+      ideasEl.innerHTML = '';
+      (jam.ideas || []).forEach((idea) => {
+        const chip = document.createElement('span');
+        chip.className = 'bg-white border border-slate-200 text-slate-600 text-xs px-2.5 py-1 rounded-full';
+        chip.textContent = idea;
+        ideasEl.appendChild(chip);
+      });
+      if (state.autoSpeak) speakText(`Your topic is ${jam.title}. ${jam.prompt}`);
+    }
+
+    function beginOneMinuteJam() {
+      if (jamRunning) {
+        finishOneMinuteJam();
+        return;
+      }
+      jamRunning = true;
+      jamSecondsLeft = 60;
+      document.getElementById('jamSpeechBox').value = '';
+      document.getElementById('arenaFeedback').classList.add('hidden');
+      document.getElementById('jamFinishBtn').classList.remove('hidden');
+      document.getElementById('jamStartLabel').textContent = 'Speaking... (Tap to Stop)';
+      document.getElementById('jamStartBtn').classList.add('pulse-mic');
+
+      if (SpeechRec) {
+        try {
+          const rec = new SpeechRec();
+          rec.lang = 'en-US';
+          rec.continuous = true;
+          rec.interimResults = true;
+          jamRecognition = rec;
+          let finalTranscript = '';
+          rec.onresult = (ev) => {
+            let interim = '';
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              if (ev.results[i].isFinal) finalTranscript += ev.results[i][0].transcript + ' ';
+              else interim += ev.results[i][0].transcript;
+            }
+            document.getElementById('jamSpeechBox').value = (finalTranscript + interim).trim();
+          };
+          rec.onerror = () => {};
+          rec.start();
+        } catch (e) {}
+      } else {
+        showToast('Timer started! Type your 1-minute speech in the box below.');
+      }
+
+      const badge = document.getElementById('jamTimerBadge');
+      jamTimerInterval = setInterval(() => {
+        jamSecondsLeft -= 1;
+        badge.textContent = formatTimer(Math.max(0, jamSecondsLeft));
+        if (jamSecondsLeft <= 10) {
+          badge.className = 'bg-rose-50 border-2 border-rose-400 text-rose-700 font-extrabold text-base sm:text-lg px-3.5 py-1 rounded-xl tabular-nums';
+        }
+        if (jamSecondsLeft <= 0) {
+          finishOneMinuteJam();
+        }
+      }, 1000);
+    }
+
+    async function finishOneMinuteJam() {
+      stopJamSession();
+      document.getElementById('jamFinishBtn').classList.add('hidden');
+      const speech = document.getElementById('jamSpeechBox').value.trim();
+      const fb = document.getElementById('arenaFeedback');
+      fb.classList.remove('hidden');
+
+      if (!speech) {
+        fb.className = 'rounded-2xl p-4 border text-sm bg-amber-50 border-amber-200 text-amber-900';
+        fb.innerHTML = '<strong>Time is up!</strong> Try speaking or typing a few sentences next round.';
+        return;
+      }
+
+      const wordCount = speech.split(/\s+/).filter(Boolean).length;
+      state.sentences += 1;
+      state.jamsDone += 1;
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: speech, turnCount: state.jamsDone })
+        });
+        const analysis = await res.json();
+        if (analysis.hasFix) {
+          state.fixed += 1;
+          state.mistakes.unshift({
+            original: analysis.original,
+            corrected: analysis.corrected,
+            tip: (analysis.tips && analysis.tips[0]) || ''
+          });
+          fb.className = 'rounded-2xl p-4 border text-sm bg-amber-50 border-amber-200 text-slate-800 space-y-2';
+          fb.innerHTML = `
+            <div class="font-extrabold text-amber-900">⏱️ JAM Complete! You spoke ${wordCount} words.</div>
+            <div><span class="font-semibold">Polished version:</span> <span class="text-emerald-800 font-bold">"${escapeHtml(analysis.corrected)}"</span></div>
+            <div class="text-xs text-slate-600">${escapeHtml((analysis.tips && analysis.tips[0]) || '')}</div>
+          `;
+        } else {
+          fb.className = 'rounded-2xl p-4 border text-sm bg-emerald-50 border-emerald-200 text-emerald-900 space-y-1.5';
+          fb.innerHTML = `
+            <div class="font-extrabold">⏱️ JAM Complete! You spoke ${wordCount} words smoothly.</div>
+            <div>${escapeHtml(analysis.buddyReply)}</div>
+          `;
+        }
+        if (state.autoSpeak) speakText(`Great job! You spoke ${wordCount} words.`);
+      } catch (e) {
+        showToast('Could not reach Java server.');
+      }
+      saveProgress();
+      renderProfile();
+    }
+
+    // ---------- TAB 3: GROUP DISCUSSION ----------
+    let gdSeqTimeouts = [];
+    let gdTurnInterval = null;
+    let gdSecondsLeft = 60;
+
+    function clearGdTimers() {
+      gdSeqTimeouts.forEach((t) => clearTimeout(t));
+      gdSeqTimeouts = [];
+      clearInterval(gdTurnInterval);
+      gdTurnInterval = null;
+    }
+
+    function startGdUserTimer() {
+      clearInterval(gdTurnInterval);
+      gdSecondsLeft = 60;
+      const badge = document.getElementById('gdTimerBadge');
+      badge.textContent = '01:00';
+      document.getElementById('gdTurnStatus').textContent = '🎤 Your Turn! Share your opinion (1 min)';
+      gdTurnInterval = setInterval(() => {
+        gdSecondsLeft -= 1;
+        badge.textContent = formatTimer(Math.max(0, gdSecondsLeft));
+        if (gdSecondsLeft <= 0) {
+          clearInterval(gdTurnInterval);
+          document.getElementById('gdTurnStatus').textContent = '⏱️ Time up — send your point or pick a new topic!';
+        }
+      }, 1000);
+    }
+
+    function playPanelSequence(messages) {
+      clearGdTimers();
+      document.getElementById('gdTimerBadge').textContent = 'Panel Speaking';
+      messages.forEach((m, idx) => {
+        const t = setTimeout(() => {
+          document.getElementById('gdTurnStatus').textContent = `🗣️ ${m.speaker} is speaking (${idx + 1}/3)...`;
+          state.gdMessages.push({ ...m, isUser: false });
+          renderGdMessages();
+          if (state.autoSpeak) speakText(`${m.speaker} says: ${m.text}`);
+          if (idx === messages.length - 1) {
+            const doneTimer = setTimeout(() => startGdUserTimer(), 1400);
+            gdSeqTimeouts.push(doneTimer);
+          }
+        }, idx * 1800);
+        gdSeqTimeouts.push(t);
+      });
+    }
+
+    function renderGdTopicsGrid() {
+      const grid = document.getElementById('gdTopicsGrid');
+      grid.innerHTML = '';
+      state.gdTopics.forEach((topic) => {
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Interview GD • 3 Members</span>
+            <h3 class="font-bold text-base text-slate-900 mt-2 mb-1">${topic.title}</h3>
+            <p class="text-xs text-slate-600">${topic.desc}</p>
+          </div>
+        `;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl transition';
+        btn.textContent = 'Join Discussion';
+        btn.addEventListener('click', () => startGd(topic.id));
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+    }
+
+    function startGd(topicId) {
+      const topic = state.gdTopics.find((t) => t.id === topicId);
+      if (!topic) return;
+      clearGdTimers();
+      state.activeGd = topic;
+      state.gdRound = 0;
+      state.gdMessages = [{
+        speaker: 'Ollie',
+        role: 'Moderator',
+        text: `Welcome to the Group Discussion! Topic: "${topic.title}". Maya, Arjun, and Priya will share their points first, then it's your turn!`,
+        isUser: false
+      }];
+      document.getElementById('gdPicker').classList.add('hidden');
+      document.getElementById('gdRoom').classList.remove('hidden');
+      document.getElementById('gdRoom').classList.add('flex');
+      document.getElementById('gdRoomTitle').textContent = topic.title;
+
+      const hintsEl = document.getElementById('gdHints');
+      hintsEl.innerHTML = '';
+      topic.starterHints.forEach((h) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'shrink-0 bg-white hover:bg-amber-100 border border-amber-300 text-slate-800 text-xs font-medium px-3 py-1 rounded-full';
+        btn.textContent = h;
+        btn.addEventListener('click', () => { document.getElementById('gdInput').value = h; });
+        hintsEl.appendChild(btn);
+      });
+
+      renderGdMessages();
+      playPanelSequence(topic.openingMessages);
+    }
+
+    function renderGdMessages() {
+      const feed = document.getElementById('gdMessages');
+      feed.innerHTML = '';
+      state.gdMessages.forEach((m) => {
+        if (m.isUser) {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col items-end gap-1.5';
+          const bubble = document.createElement('div');
+          bubble.className = 'bg-emerald-600 text-white rounded-2xl rounded-tr-none px-4 py-2.5 max-w-[85%] text-sm';
+          bubble.textContent = m.text;
+          wrap.appendChild(bubble);
+          if (m.hasFix) {
+            const fix = document.createElement('div');
+            fix.className = 'bg-amber-50 border border-amber-200 rounded-xl p-2.5 text-xs text-slate-700 max-w-[85%]';
+            fix.innerHTML = `<strong>Grammar Tip:</strong> "${escapeHtml(m.corrected)}" — ${escapeHtml((m.tips && m.tips[0]) || '')}`;
+            wrap.appendChild(fix);
+          }
+          feed.appendChild(wrap);
+        } else {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col items-start';
+          const bubble = document.createElement('div');
+          bubble.className = 'bg-white border border-slate-200 rounded-2xl rounded-tl-none px-4 py-3 max-w-[85%] shadow-sm';
+          const badgeColor = m.speaker === 'Ollie' ? 'text-sky-700' : m.speaker === 'Maya' ? 'text-indigo-700' : m.speaker === 'Arjun' ? 'text-amber-700' : 'text-rose-700';
+          bubble.innerHTML = `<div class="text-xs font-extrabold ${badgeColor} mb-1">${escapeHtml(m.speaker)} <span class="font-normal text-slate-400">(${escapeHtml(m.role)})</span></div>`;
+          const p = document.createElement('p');
+          p.className = 'text-sm text-slate-800';
+          p.textContent = m.text;
+          const listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-sky-700';
+          listenBtn.innerHTML = '<i data-lucide="volume-2" class="w-3.5 h-3.5"></i><span>Listen</span>';
+          listenBtn.addEventListener('click', () => speakText(m.text));
+          bubble.appendChild(p);
+          bubble.appendChild(listenBtn);
+          wrap.appendChild(bubble);
+          feed.appendChild(wrap);
+        }
+      });
+      lucide.createIcons();
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function handleGdReply(text) {
+      const clean = text.trim();
+      if (!clean || !state.activeGd) return;
+      clearGdTimers();
+      state.gdRound += 1;
+      state.gdReplies += 1;
+      state.sentences += 1;
+      document.getElementById('gdInput').value = '';
+      try {
+        const res = await fetch('/api/gd/reply', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topicId: state.activeGd.id, message: clean, round: state.gdRound })
+        });
+        const data = await res.json();
+        if (data.hasFix) state.fixed += 1;
+        saveProgress();
+        renderProfile();
+        state.gdMessages.push({ isUser: true, text: clean, hasFix: data.hasFix, corrected: data.corrected, tips: data.tips });
+        renderGdMessages();
+        playPanelSequence(data.responses);
+      } catch (e) {
+        showToast('Could not reach Java server.');
+      }
+    }
+
+    // ---------- NAVIGATION & EVENTS ----------
+    function switchTab(tabName) {
+      ['chat', 'jams', 'gd', 'profile'].forEach((t) => {
+        const view = document.getElementById(`view-${t}`);
+        if (t === tabName) { view.classList.remove('hidden'); view.classList.add('flex'); }
+        else { view.classList.add('hidden'); view.classList.remove('flex'); }
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.className = btn.dataset.tab === tabName
+          ? 'tab-btn shrink-0 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition bg-white text-sky-700 shadow-sm'
+          : 'tab-btn shrink-0 flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-bold transition text-slate-600 hover:text-slate-900';
+      });
+      if (tabName === 'profile') renderProfile();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      handleUserChat(input.value);
+      input.value = '';
+    });
+    document.getElementById('micBtn').addEventListener('click', () => {
+      const input = document.getElementById('chatInput');
+      startListening(input, document.getElementById('micBtn'), () => { handleUserChat(input.value); input.value = ''; });
+    });
+    document.getElementById('clearChatBtn').addEventListener('click', initWelcomeChat);
+    document.querySelectorAll('.sample-prompt').forEach((btn) => btn.addEventListener('click', () => handleUserChat(btn.dataset.sample)));
+
+    document.getElementById('randomJamBtn').addEventListener('click', () => {
+      if (state.jams.length === 0) return;
+      const pick = state.jams[Math.floor(Math.random() * state.jams.length)];
+      startJam(pick.id);
+    });
+    document.getElementById('exitJamBtn').addEventListener('click', () => {
+      stopJamSession();
+      document.getElementById('jamArena').classList.add('hidden');
+      document.getElementById('jamPicker').classList.remove('hidden');
+    });
+    document.getElementById('jamStartBtn').addEventListener('click', beginOneMinuteJam);
+    document.getElementById('jamFinishBtn').addEventListener('click', finishOneMinuteJam);
+
+    document.getElementById('randomGdBtn').addEventListener('click', () => {
+      if (state.gdTopics.length === 0) return;
+      const pick = state.gdTopics[Math.floor(Math.random() * state.gdTopics.length)];
+      startGd(pick.id);
+    });
+    document.getElementById('exitGdBtn').addEventListener('click', () => {
+      clearGdTimers();
+      document.getElementById('gdRoom').classList.add('hidden');
+      document.getElementById('gdRoom').classList.remove('flex');
+      document.getElementById('gdPicker').classList.remove('hidden');
+    });
+    document.getElementById('gdForm').addEventListener('submit', (e) => { e.preventDefault(); handleGdReply(document.getElementById('gdInput').value); });
+    document.getElementById('gdMicBtn').addEventListener('click', () => {
+      const input = document.getElementById('gdInput');
+      startListening(input, document.getElementById('gdMicBtn'), () => handleGdReply(input.value));
+    });
+
+    document.getElementById('autoSpeakBtn').addEventListener('click', () => {
+      state.autoSpeak = !state.autoSpeak;
+      document.getElementById('autoSpeakLabel').textContent = state.autoSpeak ? 'Speaker On' : 'Speaker Off';
+    });
+
+    renderStuckPhrases();
+    try {
+      const savedUser = JSON.parse(localStorage.getItem(AUTH_KEY));
+      if (savedUser && savedUser.name) enterApp(savedUser);
+    } catch (e) {}
+    lucide.createIcons();
+  </script>
+</body>
+</html>
